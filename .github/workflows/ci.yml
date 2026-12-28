@@ -1,0 +1,79 @@
+name: Test and pack
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Select the package version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            git merge-base --is-ancestor HEAD origin/master
+            [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$ ]]
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="0.0.0-ci.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        run: |
+          dotnet restore JumboExcel.sln
+          dotnet build JumboExcel.sln -c Release --no-restore -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true
+          dotnet test JumboExcel.sln -c Release --no-build --logger trx --results-directory build/reports
+
+      - name: Pack the tested assemblies and portable symbols
+        run: |
+          dotnet pack JumboExcel/JumboExcel.csproj -c Release --no-build -o build/packages \
+            -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true \
+            -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
+          test -s "build/packages/JumboExcel.$VERSION.nupkg"
+          test -s "build/packages/JumboExcel.$VERSION.snupkg"
+          dotnet publish tools/Compatibility -c Release -o build/bin \
+            --source "$PWD/build/packages" -p:JumboExcelVersion="$VERSION"
+
+      - name: Exercise the package against pinned XLSX files in isolated readers
+        run: |
+          python3 tools/Compatibility/fetch.py build/input
+          docker build -t jumbo-calc - < tools/Compatibility/Dockerfile
+          bash tools/Compatibility/run.sh build jumbo-calc
+
+      - name: Retain test reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: reports
+          path: build/reports
+          retention-days: 14
+      - name: Retain verified packages
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: packages
+          path: |
+            build/packages/*.nupkg
+            build/packages/*.snupkg
+          if-no-files-found: error
+          retention-days: 14

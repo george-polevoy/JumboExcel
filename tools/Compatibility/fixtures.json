@@ -1,0 +1,70 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/10x10.xlsx",
+    "sha256": "3bbaaa2a298a0790292c4d2a0bceb725fe5b5076561521922d82c948a7946b46"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/Googlesourced.xlsx",
+    "sha256": "86ceea374e90f25fc2d3676ac74aee230f9a2fd84a8c817ef5bc75556c030017"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/NoStylesNoRAttribute.xlsx",
+    "sha256": "348fcd979bb24f3bb552dd5717eed5b50d4d65d9212f6d1ccca5995f2a6584b0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/MergedCell.xlsx",
+    "sha256": "1f05bf64bc405fcb94b7dd16d5fb786dee322738959d3dee53279a80667796ad"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/MultiSheet.xlsx",
+    "sha256": "ccb48abecf66e3d3b4fe62731eebe2bf6752c2bbbbf1c5a8aad03ec34b198a66"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ClosedXML/ClosedXML/057f5976c788d97e8eac86d1a528bd5411d9386e/ClosedXML.Tests/Resource/TryToLoad/Date1904System.xlsx",
+    "sha256": "62c0a393a0030c2285b6b5c0d7cfcd0f503413f1bcc9d10253be48d902934531"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ClosedXML/ClosedXML/057f5976c788d97e8eac86d1a528bd5411d9386e/ClosedXML.Tests/Resource/TryToLoad/LibreOfficeFileWithDates.xlsx",
+    "sha256": "972fb1d72384128731fb9cca1b4bb1ea55a83b940f58fbef0152acb9237f8327"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/qax-os/excelize/1449cf6548318e30cb4f1ae280ab5bd1332cbc80/test/OverflowNumericCell.xlsx",
+    "sha256": "b4cea6cfc6c55207c169b1453c8d0a0f7e735820df6a1294e47aff053cfaeadc"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/poi/71467e94b5b8e0d4365d71fe63848491836ef9ed/test-data/spreadsheet/noSharedStringTable.xlsx",
+    "sha256": "2aa358a1ab04cfffca6d13d827e4a5e12aea8376cdefc3a6e93575ce365d8ab6"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/poi/71467e94b5b8e0d4365d71fe63848491836ef9ed/test-data/spreadsheet/SimpleMultiCell.xlsx",
+    "sha256": "119b6e70c5bbca6ca3e46f981e0719c154d87203adb4b5b61210d726deab9f7a"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/poi/71467e94b5b8e0d4365d71fe63848491836ef9ed/test-data/spreadsheet/unicodeSheetName.xlsx",
+    "sha256": "2d7414dd71e5b3e33602c19ad454f072771ea164d7477a3b3b4cddf6c622dc67"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/pandas-dev/pandas/e398c4f39b69f77267604d3497d8a5d25175c459/pandas/tests/io/data/excel/test_spaces.xlsx",
+    "sha256": "8d909ca9a9d14086fd24d454ce63c7de9f1b6452c0faa109c5dd737c193ef121"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/pandas-dev/pandas/e398c4f39b69f77267604d3497d8a5d25175c459/pandas/tests/io/data/excel/test_decimal.xlsx",
+    "sha256": "199cdd5a87694081f269fa2d7b983c970a74ed0ee62d428a6141ef573c0188ad"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/pandas-dev/pandas/e398c4f39b69f77267604d3497d8a5d25175c459/pandas/tests/io/data/excel/ints_spelled_with_decimals.xlsx",
+    "sha256": "e3fadda697abe9a85d874d1f31562ef673d30482fdf51da5fe12d14916392076"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/pandas-dev/pandas/e398c4f39b69f77267604d3497d8a5d25175c459/pandas/tests/io/data/excel/dimension_missing.xlsx",
+    "sha256": "78249a2a9023994d19a08fe67090f6330b4a44bb5d0f78ce4b1eadd101ca5444"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/jmcnamara/XlsxWriter/89274394ebacad7e2bdf682ac628d07b8898c0db/xlsxwriter/test/comparison/xlsx_files/set_column01.xlsx",
+    "sha256": "182105fc0bf87c8e7456d8e6de077e5538e00f0cf61969d1175587d51d2e6ece"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/jmcnamara/XlsxWriter/89274394ebacad7e2bdf682ac628d07b8898c0db/xlsxwriter/test/comparison/xlsx_files/utf8_08.xlsx",
+    "sha256": "0c67403f6fe89ec4c23b7a913d61ae04f071fc79fc861881e1180d86c2b6f30a"
+  }
+]
