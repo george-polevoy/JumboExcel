@@ -91,13 +91,13 @@ namespace JumboExcel.Reading
             return items[(int)index];
         }
 
-        /// <summary>Reads six- or eight-digit spreadsheet colors, ignoring the unused alpha channel.</summary>
+        /// <summary>Preserves ARGB colors and treats legacy six-digit RGB values as opaque.</summary>
         private static Color ReadColor(string rgb)
         {
             if (rgb == null || (rgb.Length != 6 && rgb.Length != 8) ||
                 !int.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int value))
                 throw new NotSupportedException("Expected an RGB color.");
-            return Color.FromArgb(value | unchecked((int)0xff000000));
+            return Color.FromArgb(rgb.Length == 6 ? value | unchecked((int)0xff000000) : value);
         }
 
         /// <summary>Translates font decorations supported by the writer.</summary>

@@ -64,7 +64,7 @@ namespace JumboExcel
         /// <summary>
         /// Default font definitions.
         /// </summary>
-        private readonly DocumentFormat.OpenXml.Spreadsheet.Font[] defaultFonts = { new DocumentFormat.OpenXml.Spreadsheet.Font(new FontSize { Val = 11 }, new Color { Rgb = new HexBinaryValue { Value = "000000" } }, new FontName { Val = "Calibri" }) };
+        private readonly DocumentFormat.OpenXml.Spreadsheet.Font[] defaultFonts = { new DocumentFormat.OpenXml.Spreadsheet.Font(new FontSize { Val = 11 }, new Color { Rgb = new HexBinaryValue { Value = ToHexColor(System.Drawing.Color.Black) } }, new FontName { Val = "Calibri" }) };
 
         /// <summary>
         /// Writes <see cref="DocumentElement"/> hierarchy to the provided <see cref="Stream"/>.
@@ -213,13 +213,13 @@ namespace JumboExcel
         }
 
         /// <summary>
-        /// Converts color value to haxadecimal RGB value.
+        /// Encodes the four bytes of a SpreadsheetML ARGB color.
         /// </summary>
         /// <param name="color">Color.</param>
         /// <returns>Returns hexadecimal string representation of the color.</returns>
         internal static string ToHexColor(System.Drawing.Color color)
         {
-            return (color.ToArgb() & 0x00FFFFFF).ToString("X6");
+            return color.ToArgb().ToString("X8");
         }
 
         /// <summary>
