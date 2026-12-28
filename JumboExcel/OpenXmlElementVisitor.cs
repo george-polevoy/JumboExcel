@@ -258,7 +258,7 @@ namespace JumboExcel
 
             var freezer = worksheetParametersElement.PaneFreezer;
             // <sheetViews>
-            if (freezer != null && (freezer.RowIndex > 0 || freezer.RowIndex > 0))
+            if (freezer != null && (freezer.RowIndex > 0 || freezer.ColumnIndex > 0))
             {
                 var pane = new Pane();
 
@@ -378,7 +378,7 @@ namespace JumboExcel
             using (new WriterScope(writer, sharedSampleCellValue))
             {
                 if (integerCell.Value != null)
-                    writer.WriteString(integerCell.Value.ToString());
+                    writer.WriteString(integerCell.Value.Value.ToString(CultureInfo.InvariantCulture));
             }
         }
 

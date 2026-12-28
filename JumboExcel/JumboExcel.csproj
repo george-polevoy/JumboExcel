@@ -6,7 +6,8 @@
     <PackageProjectUrl>https://github.com/george-polevoy/JumboExcel</PackageProjectUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <Description>JumboExcel - Performant and easy to use OpenXml export framework for .NET</Description>
+    <Description>JumboExcel - Streaming XLSX reader and writer for .NET</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Title>JumboExcel</Title>
     <Authors>georgepolevoy</Authors>
@@ -15,6 +16,7 @@
     <RepositoryUrl>https://github.com/george-polevoy/JumboExcel.git</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="2.15.0" />
   </ItemGroup>
 </Project>

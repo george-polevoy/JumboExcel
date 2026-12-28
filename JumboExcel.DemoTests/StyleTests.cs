@@ -34,13 +34,26 @@ namespace JumboExcel
         [Test, Explicit]
         public void Styles()
         {
+            var worksheetElements = CreateStyleExamples();
+            TestHelper.WriteAndExecuteExcel(worksheetElements, "AllStyles_");
+            foreach (var worksheet in worksheetElements)
+            {
+                TestHelper.WriteFile(
+                    Enumerable.Repeat(worksheet, 1), worksheet.Name.Replace(' ', '_') + "_"
+                );
+            }
+        }
+
+        /// <summary>Builds the demo workbook for interactive export and automated copy checks.</summary>
+        internal Worksheet[] CreateStyleExamples()
+        {
             var mediumColumns = new WorksheetParametersElement(false, false, Enumerable.Range(0, 20).Select(column => new ColumnConfiguration(column, column, 30)), null);
             var columnsForFonts = new WorksheetParametersElement(false, false, new ColumnConfiguration(0, 0, 50), new ColumnConfiguration(1, 1, 120));
 
             var mergedCellStyle = new StringStyle(null, Border.ALL, Color.Beige);
             var skippedMergedCell = new InlineString(null, mergedCellStyle);
             var mergedCellPeripheral = new InlineString("usual", new StringStyle(null, Border.NONE, Color.Bisque));
-            var worksheetElements = new[]
+            return new[]
             {
                 new Worksheet("Data Types", mediumColumns, GetDataTypes().Select(i => i.Row)),
                 new Worksheet("Frozen Panes", new WorksheetParametersElement(false, false, null, new PaneFreezer(1, 1)), SampleDataSources.GetMultiplicationTableCells(40, 60).Select(r => new Row(r))),
@@ -115,13 +128,6 @@ namespace JumboExcel
                     new Row(new SharedString("This is a wide string that should not be wrapped."), new SharedString("This is a wide string that should not be wrapped."))
                 )
             };
-            TestHelper.WriteAndExecuteExcel(worksheetElements, "AllStyles_");
-            foreach (var worksheet in worksheetElements)
-            {
-                TestHelper.WriteFile(
-                    Enumerable.Repeat(worksheet, 1), worksheet.Name.Replace(' ', '_') + "_"
-                );
-            }
         }
 
         static StringStyle CreateWrappedStringStyle()

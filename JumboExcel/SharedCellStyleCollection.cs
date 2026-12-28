@@ -118,7 +118,7 @@ namespace JumboExcel
         public Cell AllocateBooleanCell(BooleanStyle cellStyleDefinition, CellValues cellValueType)
         {
             var option = AllocateCellOption(cellStyleDefinition.cellStyle);
-            if (option.SharedStringCell != null) return option.BooleanCell;
+            if (option.BooleanCell != null) return option.BooleanCell;
             var cell = CreateCell(cellValueType, option.Index);
             option.BooleanCell = cell;
             return cell;

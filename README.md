@@ -1,4 +1,4 @@
-# JumboExcel - Performant and easy to use OpenXml export framework for .NET #
+# JumboExcel - Streaming XLSX reader and writer for .NET #
 
 ## Core features ##
 Uses only managed NET components.
@@ -13,7 +13,52 @@ Minimalistic API - single line can be used to generate entire Excel table from I
 
 Supports basic formatting and outlining.
 
-## Performance results ##
+## Reading XLSX files ##
+
+Copy the supported contents of a workbook directly to a different, empty stream:
+
+```csharp
+OpenXmlBuilder.Write(output, OpenXmlParser.Read(input));
+```
+
+For flat data, consume the cells of each row before advancing to the next one:
+
+```csharp
+foreach (var sheet in OpenXmlParser.Read(input))
+foreach (var row in sheet.RowsLevelElements.OfType<Row>())
+foreach (var cell in row.Cells)
+    if (cell is DecimalCell amount)
+        Console.WriteLine(amount.Value);
+```
+
+For outlines, descend into each `RowGroup.RowElements` at its position in the
+sequence. For merged ranges the bottom right cell is an `AbsoluteCellMerger`
+containing the original cell in `InnerElement`. Missing cells up to a value or
+merge endpoint are represented by `EmptyCell.Instance`.
+
+Keep the readable, seekable input open throughout the outer loop. Each sheet,
+group and row is a forward-only view. Consume its children inside that loop.
+Advancing the parent skips unread children. To retain selected cells, save
+those cells while visiting the row. Disposing the outer enumerator releases
+the package and leaves the input open.
+
+The first pass over each sheet reads its layout and merge ranges, which follow
+the data in XLSX. The second pass produces rows and cells on demand. Memory
+depends on workbook metadata, styles, shared strings, merge ranges and outline
+depth. The writer has its own packaging and buffering requirements.
+
+Numbers with date or time formats become `DateTimeCell`. Other numbers become
+`IntegerCell` whenever their value is an exact Int64 (including 42.00 and 1E3),
+otherwise `DecimalCell`. An empty numeric value without a date format becomes
+`DecimalCell(null)`. XLSX cannot distinguish the original CLR types in these cases.
+
+Copying preserves data and formatting representable by JumboExcel. Other workbook
+features such as drawings are outside this contract. Unsupported cell contents
+such as formulas and errors raise `NotSupportedException`. Invalid values and
+references raise `InvalidDataException` during enumeration. Discard partial output
+if an export fails.
+
+## Export performance results ##
 Computed on a desktop Dell Inspiron Core i7 when exporting a 100k rows and 10 columns table.
 
 ~600k cells per second.
