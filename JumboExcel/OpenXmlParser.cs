@@ -22,8 +22,8 @@ namespace JumboExcel
         /// </remarks>
         /// <exception cref="ArgumentNullException">The input is null.</exception>
         /// <exception cref="ArgumentException">The input cannot be read or repositioned.</exception>
-        /// <exception cref="InvalidDataException">A reference or value is invalid.</exception>
-        /// <exception cref="NotSupportedException">A cell contains an unsupported value such as a formula.</exception>
+        /// <exception cref="InvalidDataException">A reference, value or style color is invalid.</exception>
+        /// <exception cref="NotSupportedException">A cell uses an unsupported value or a theme color with no RGB fallback.</exception>
         public static IEnumerable<Worksheet> Read(Stream input)
         {
             if (input == null) throw new ArgumentNullException(nameof(input));

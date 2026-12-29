@@ -4,6 +4,30 @@ Pushes to branches and pull requests run [Test and pack](workflows/ci.yml). The 
 
 The consumer reads, copies and reopens the [pinned public fixtures](../tools/Compatibility/fixtures.json) and writes a control workbook. Test files are downloaded at their source revisions and checked against SHA-256 digests. The workflow runs the readers without network access. Reports contain results for JumboExcel, openpyxl, LibreOffice Calc and Gnumeric. The checks compare sheet order and nonempty values, with a tolerance for floating point numbers. The demo tests cover styles, merges and outlines. Test output and third-party workbooks stay out of Git.
 
+## Local verification
+
+Run `docker compose up --build --abort-on-container-failure` from the repository
+root. The SDK tests the library, packs it and runs SDK package validation
+(ApiCompat) against the published JumboExcel 1.1.12 baseline. A consumer built
+against the newly packed version copies the fixtures. The three independent readers start
+after the copies pass the shape checks. Only preparation needs network access.
+Use `docker compose logs` for per-file results and `docker compose down -v`
+to discard the project's temporary volumes. The suite does not publish packages.
+Packages and NUnit test results remain in `build/packages` and `build/reports`.
+Set `VERSION=1.2.0-alpha.1` before the command to exercise a specific release
+version locally. Without an override the SDK uses the project's version prefix
+and a CI suffix.
+
+To check an existing directory of JumboExcel outputs after the first build,
+mount it read-only and run the readers directly. This checks the saved values
+against the XML in each workbook without requiring the source documents.
+
+```sh
+for reader in openpyxl libreoffice gnumeric; do
+  docker compose run --rm --no-deps -v "$PWD/build/copies:/output:ro" "$reader" "$reader" || exit 1
+done
+```
+
 ## One-time setup
 
 1. In [GitHub environments](https://github.com/george-polevoy/JumboExcel/settings/environments) create `nuget.org`. Restrict deployments to release tags matching `v*` and configure required reviewers if desired. Protect creation of release tags with a repository ruleset.

@@ -66,5 +66,29 @@
   {
     "url": "https://raw.githubusercontent.com/jmcnamara/XlsxWriter/89274394ebacad7e2bdf682ac628d07b8898c0db/xlsxwriter/test/comparison/xlsx_files/utf8_08.xlsx",
     "sha256": "0c67403f6fe89ec4c23b7a913d61ae04f071fc79fc861881e1180d86c2b6f30a"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/BlankHeader.xlsx",
+    "sha256": "149b9a908c0c1a70417fcfe45024347d45c84691de4ec580bda994a350dcf9b9"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/OldIssue7433_IllegalOleAutDate.xlsx",
+    "sha256": "db7d8ca34b2597d2bfe0c453ee8b86554a9de0cda798d2aebdf4851f3dc1d3c0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/6f19522f581d1b99d9e9fec749a40bb03ac13698/src/TestData/Issue694_TimeSpan.xlsx",
+    "sha256": "3e30f6ff98a40c7b4f29648fce55b579260f550f419e596460a8d1d515300069"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ClosedXML/ClosedXML/057f5976c788d97e8eac86d1a528bd5411d9386e/ClosedXML.Tests/Resource/Other/StyleReferenceFiles/ThemeColors/inputfile.xlsx",
+    "sha256": "593a229cf48f7c2f56ad4bbe855ebf22daa6c72cb5db1970eedabfbea956c7e4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/poi/71467e94b5b8e0d4365d71fe63848491836ef9ed/test-data/spreadsheet/FillWithoutColor.xlsx",
+    "sha256": "95d1e35be1ab210c1e9ac29e53fe53c764379931b1df8ab9f98a71c060ef143e"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/poi/71467e94b5b8e0d4365d71fe63848491836ef9ed/test-data/spreadsheet/55406_Conditional_formatting_sample.xlsx",
+    "sha256": "882c71f142549f67cfb1231352f0d87059054d9016582de6531142783f2353df"
   }
 ]

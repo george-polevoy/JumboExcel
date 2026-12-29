@@ -1,0 +1,9 @@
+**
+!JumboExcel.sln
+!README.md
+!JumboExcel*/**/*.cs
+!JumboExcel*/*.csproj
+!tools/Compatibility/Program.cs
+!tools/Compatibility/Compatibility.csproj
+**/bin
+**/obj

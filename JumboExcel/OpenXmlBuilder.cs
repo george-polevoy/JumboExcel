@@ -182,9 +182,23 @@ namespace JumboExcel
             sharedStringTablePart.SharedStringTable = sharedStringTable;
             foreach (var text in sharedStrings.DequeueAll())
             {
-                sharedStringTable.AppendChild(new SharedStringItem(new Text(text)));
+                var value = new Text(text);
+                if (NeedsSpacePreservation(text)) value.Space = SpaceProcessingModeValues.Preserve;
+                sharedStringTable.AppendChild(new SharedStringItem(value));
             }
         }
+
+        /// <summary>
+        /// Identifies strings whose XML whitespace can be trimmed at either boundary.
+        /// </summary>
+        /// <remarks>README, Text boundaries. Empty and null cells have no whitespace to protect.</remarks>
+        internal static bool NeedsSpacePreservation(string text)
+        {
+            return !string.IsNullOrEmpty(text) && (IsXmlSpace(text[0]) || IsXmlSpace(text[text.Length - 1]));
+        }
+
+        /// <summary>Tests the four characters in XML 1.0 production S.</summary>
+        private static bool IsXmlSpace(char c) => c == ' ' || c == '\t' || c == '\n' || c == '\r';
 
         /// <summary>
         /// Establishes relations between written worksheet parts and named Sheets.

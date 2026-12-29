@@ -23,7 +23,7 @@ namespace JumboExcel.Reading
         internal CellReader(WorkbookPart part, bool date1904)
         {
             dateOffset = date1904 ? 1462 : 0;
-            styles = new StyleTable(part.WorkbookStylesPart?.Stylesheet);
+            styles = new StyleTable(part.WorkbookStylesPart?.Stylesheet, part.ThemePart);
             var table = part.SharedStringTablePart;
             if (table == null) return;
             using (var xml = Open(table))

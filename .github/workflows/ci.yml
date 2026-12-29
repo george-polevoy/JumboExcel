@@ -14,52 +14,33 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      DOTNET_NOLOGO: '1'
-      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
-      DOTNET_ROLL_FORWARD: Major
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Select the package version
+      - name: Select the release version
+        if: github.ref_type == 'tag'
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            git merge-base --is-ancestor HEAD origin/master
-            [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$ ]]
-            version="${GITHUB_REF_NAME#v}"
-          else
-            version="0.0.0-ci.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
-          fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          git merge-base --is-ancestor HEAD origin/master
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$ ]]
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
-      - name: Build and test
+      - name: Build, test, validate the NuGet API and verify XLSX compatibility
+        env:
+          CI_SUFFIX: ci.${{ github.run_number }}.${{ github.run_attempt }}
         run: |
-          dotnet restore JumboExcel.sln
-          dotnet build JumboExcel.sln -c Release --no-restore -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true
-          dotnet test JumboExcel.sln -c Release --no-build --logger trx --results-directory build/reports
+          mkdir -p build/reports build/packages
+          docker compose up --build --abort-on-container-failure
 
-      - name: Pack the tested assemblies and portable symbols
+      - name: Collect compatibility reports
+        if: always()
         run: |
-          dotnet pack JumboExcel/JumboExcel.csproj -c Release --no-build -o build/packages \
-            -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true \
-            -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
-          test -s "build/packages/JumboExcel.$VERSION.nupkg"
-          test -s "build/packages/JumboExcel.$VERSION.snupkg"
-          dotnet publish tools/Compatibility -c Release -o build/bin \
-            --source "$PWD/build/packages" -p:JumboExcelVersion="$VERSION"
-
-      - name: Exercise the package against pinned XLSX files in isolated readers
-        run: |
-          python3 tools/Compatibility/fetch.py build/input
-          docker build -t jumbo-calc - < tools/Compatibility/Dockerfile
-          bash tools/Compatibility/run.sh build jumbo-calc
+          mkdir -p build/reports
+          for service in jumbo openpyxl libreoffice gnumeric; do
+            docker compose logs --no-color --no-log-prefix "$service" > "build/reports/$service.log"
+          done
 
       - name: Retain test reports
         if: always()

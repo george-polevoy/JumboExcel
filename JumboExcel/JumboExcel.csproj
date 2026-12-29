@@ -2,6 +2,10 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0</TargetFrameworks>
     <PackageId>JumboExcel</PackageId>
+    <VersionPrefix>1.2.0</VersionPrefix>
+    <VersionSuffix>ci.local</VersionSuffix>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>1.1.12</PackageValidationBaselineVersion>
     <PackageTags>OpenXml Excel Performance GC-Friendly Linq async SAX DOM</PackageTags>
     <PackageProjectUrl>https://github.com/george-polevoy/JumboExcel</PackageProjectUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>

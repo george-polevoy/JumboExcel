@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
+using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using JumboExcel.Formatting;
 using JumboExcel.Styling;
@@ -49,7 +49,7 @@ namespace JumboExcel.Reading
         private readonly List<Entry> entries = new List<Entry>();
 
         /// <summary>Resolves the built-in and custom formats and their referenced decorations.</summary>
-        internal StyleTable(Stylesheet styles)
+        internal StyleTable(Stylesheet styles, ThemePart theme = null)
         {
             if (styles?.CellFormats == null)
             {
@@ -61,6 +61,7 @@ namespace JumboExcel.Reading
                 foreach (var format in styles.NumberingFormats.Elements<NumberingFormat>())
                     codes[format.NumberFormatId.Value] = format.FormatCode.Value;
 
+            var colors = new WorkbookColors(styles.Colors?.IndexedColors, theme);
             var fonts = styles.Fonts?.Elements<DocumentFormat.OpenXml.Spreadsheet.Font>().ToList();
             var fills = styles.Fills?.Elements<Fill>().ToList();
             var borders = styles.Borders?.Elements<DocumentFormat.OpenXml.Spreadsheet.Border>().ToList();
@@ -69,12 +70,14 @@ namespace JumboExcel.Reading
                 uint id = xf.NumberFormatId?.Value ?? 0;
                 if (!codes.TryGetValue(id, out string code))
                     throw new InvalidDataException("Unknown number format: " + id);
-                var font = Component(fonts, xf.FontId?.Value ?? 0);
+                uint fontId = xf.FontId?.Value ?? 0;
+                var font = ReadFont(Component(fonts, fontId), colors, fontId == 0);
                 var fill = Component(fills, xf.FillId?.Value ?? 0)?.PatternFill;
-                var border = Component(borders, xf.BorderId?.Value ?? 0);
+                uint borderId = xf.BorderId?.Value ?? 0;
+                var border = borderId == 0 ? null : Component(borders, borderId);
                 Color? color = fill?.PatternType?.Value == PatternValues.Solid
-                    ? ReadColor(fill.ForegroundColor?.Rgb?.Value) : (Color?)null;
-                entries.Add(new Entry(code, ReadFont(font), ReadBorder(border), color, ReadAlignment(xf.Alignment),
+                    ? colors.Resolve(fill.ForegroundColor) : null;
+                entries.Add(new Entry(code, font, ReadBorder(border), color, ReadAlignment(xf.Alignment),
                     xf.NumberFormatId != null));
             }
         }
@@ -83,30 +86,23 @@ namespace JumboExcel.Reading
         internal Entry this[int index] => index >= 0 && index < entries.Count ? entries[index]
             : throw new InvalidDataException("Invalid style index: " + index);
 
-        /// <summary>Zero refers to the default decoration written by JumboExcel.</summary>
+        /// <summary>Resolves a component, allowing an omitted table for the implicit default.</summary>
         private static T Component<T>(List<T> items, uint index) where T : class
         {
-            if (index == 0) return null;
+            if (index == 0 && (items == null || items.Count == 0)) return null;
             if (items == null || index >= items.Count) throw new InvalidDataException("Invalid style component: " + index);
             return items[(int)index];
         }
 
-        /// <summary>Preserves ARGB colors and treats legacy six-digit RGB values as opaque.</summary>
-        private static Color ReadColor(string rgb)
-        {
-            if (rgb == null || (rgb.Length != 6 && rgb.Length != 8) ||
-                !int.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int value))
-                throw new NotSupportedException("Expected an RGB color.");
-            return Color.FromArgb(rgb.Length == 6 ? value | unchecked((int)0xff000000) : value);
-        }
-
         /// <summary>Translates font decorations supported by the writer.</summary>
-        private static Font ReadFont(DocumentFormat.OpenXml.Spreadsheet.Font font)
+        /// <remarks>README, Cell colors. Only the implicit black font can use the writer's default color.</remarks>
+        private static Font ReadFont(DocumentFormat.OpenXml.Spreadsheet.Font font, WorkbookColors colors, bool isDefault)
         {
             if (font == null) return null;
-            var color = font.Color?.Rgb?.Value;
+            var color = colors.Resolve(font.Color) ?? Color.Black;
+            if (isDefault && color.ToArgb() == Color.Black.ToArgb()) return null;
             return new Font(font.FontName?.Val?.Value, (decimal)(font.FontSize?.Val?.Value ?? 11),
-                color == null ? Color.Black : ReadColor(color),
+                color,
                 font.Italic != null && (font.Italic.Val?.Value ?? true) ? FontSlope.ITALIC : FontSlope.NORMAL,
                 font.Bold != null && (font.Bold.Val?.Value ?? true) ? FontWeight.BOLD : FontWeight.NORMAL);
         }

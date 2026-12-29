@@ -1,5 +1,7 @@
 # JumboExcel - Streaming XLSX reader and writer for .NET #
 
+See the [roadmap](ROADMAP.md) for the 1.2 preview features and limitations.
+
 ## Core features ##
 Uses only managed NET components.
 
@@ -57,6 +59,22 @@ features such as drawings are outside this contract. Unsupported cell contents
 such as formulas and errors raise `NotSupportedException`. Invalid values and
 references raise `InvalidDataException` during enumeration. Discard partial output
 if an export fails.
+
+### Text and color fidelity
+
+* **Text boundaries** (XML 1.0, fifth edition, [sections 2.3 and 2.10](https://www.w3.org/TR/2008/REC-xml-20081126/#sec-white-space)).
+  Inline and shared text use `xml:space="preserve"` only when the first or last
+  character is a space, tab, carriage return or line feed. Interior spaces alone
+  do not need the attribute.
+* **Cell colors** (ECMA-376, fifth edition, Part 1, sections 18.8.3, 18.8.19,
+  18.8.27 and 20.1.6.2). Font and solid foreground colors are resolved once
+  per workbook style. Copies store the resulting ARGB value, including any
+  tint, rather than a live reference to a theme or indexed palette. Legacy
+  six-digit RGB is opaque. The workbook palette overrides the standard palette.
+  System colors use their saved RGB fallback. Automatic foreground and background
+  use black and white. A missing foreground leaves the fill unset.
+  Invalid RGB values, indices and tints raise `InvalidDataException`.
+  A referenced theme color without a usable RGB value raises `NotSupportedException`.
 
 ## Export performance results ##
 Computed on a desktop Dell Inspiron Core i7 when exporting a 100k rows and 10 columns table.

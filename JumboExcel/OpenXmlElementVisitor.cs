@@ -79,6 +79,9 @@ namespace JumboExcel
         /// </summary>
         private readonly Text sharedSampleText = new Text();
 
+        /// <summary>Reusable text element for values with whitespace at either edge.</summary>
+        private readonly Text preservedText = new Text { Space = SpaceProcessingModeValues.Preserve };
+
         /// <summary>
         /// Current reusable row element.
         /// </summary>
@@ -409,7 +412,7 @@ namespace JumboExcel
             var sampleCell = inlineString.Style.cellStyle == null ? SharedSampleInlineStringCell : cellStyleDefinitions.AllocateStringCell(inlineString.Style, CellValues.InlineString);
             using (new WriterScope(writer, sampleCell))
             using (new WriterScope(writer, sharedSampleInlineString))
-            using (new WriterScope(writer, sharedSampleText))
+            using (new WriterScope(writer, OpenXmlBuilder.NeedsSpacePreservation(inlineString.Value) ? preservedText : sharedSampleText))
             {
                 writer.WriteString(inlineString.Value);
             }

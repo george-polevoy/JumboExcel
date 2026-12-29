@@ -157,7 +157,7 @@ def main():
     app = None
     if engine == "libreoffice":
         app = desktop()
-    failed = False
+    failures = 0
     try:
         for path in paths:
             result = dict(file=path.name, engine=engine, opened=False)
@@ -177,11 +177,13 @@ def main():
             except Exception as error:
                 result["error"] = str(error)[:300] or type(error).__name__
             print(json.dumps(result), flush=True)
-            failed |= result["error"] is not None
+            if result["error"] is not None:
+                failures += 1
     finally:
         if app:
             app.terminate()
-    return int(failed)
+    print(f"{engine}: {len(paths) - failures}/{len(paths)} workbooks passed", file=sys.stderr)
+    return int(failures != 0)
 
 
 if __name__ == "__main__":
