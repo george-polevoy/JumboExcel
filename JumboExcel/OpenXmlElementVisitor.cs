@@ -414,7 +414,7 @@ namespace JumboExcel
             using (new WriterScope(writer, sharedSampleInlineString))
             using (new WriterScope(writer, OpenXmlBuilder.NeedsSpacePreservation(inlineString.Value) ? preservedText : sharedSampleText))
             {
-                writer.WriteString(inlineString.Value);
+                writer.WriteString(SpreadsheetText.Encode(inlineString.Value));
             }
         }
 
