@@ -17,8 +17,11 @@ ADD --checksum=sha256:bb02feb286062805564438534e1fea459f97cebac8a090b1a7e47ca251
 ENV PATH="/opt/gnu/bin:$PATH" PKG_CONFIG_PATH=/opt/gnu/lib/pkgconfig LD_LIBRARY_PATH=/opt/gnu/lib
 RUN tar xf goffice.tar.xz && cd goffice-0.10.60 && \
     ./configure --prefix=/opt/gnu --without-introspection --disable-static CFLAGS=-O1 && make -j3 && make install
+# Gnumeric 1.12.60's itstoolwrapper uses the same gnumeric-tmp.xml for all
+# help translations. ssconvert needs no translated help, including at install time.
 RUN tar xf gnumeric.tar.xz && cd gnumeric-1.12.60 && \
-    ./configure --prefix=/opt/gnu --without-python --without-introspection --disable-static CFLAGS=-O1 && make -j3 && make install
+    ./configure --prefix=/opt/gnu --without-python --without-introspection --disable-static CFLAGS=-O1 && \
+    make -j3 HELP_LINGUAS= && make HELP_LINGUAS= install
 
 FROM calc
 COPY --from=builder /opt/gnu /opt/gnu

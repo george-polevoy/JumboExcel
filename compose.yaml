@@ -44,6 +44,12 @@ services:
         fi
         dotnet build JumboExcel.sln -c Release --no-restore -p:Version="$$VERSION" -p:ContinuousIntegrationBuild=true
         dotnet test JumboExcel.sln -c Release --no-build --logger trx --results-directory /reports
+        # NuGet renders the README outside the repository. Pin its links to this build.
+        if [[ "$$SourceRevisionId" =~ ^[0-9a-f]{40}$ ]]; then
+          sed -i \
+            -e "s|](\./docs/images/|](https://raw.githubusercontent.com/george-polevoy/JumboExcel/$$SourceRevisionId/docs/images/|g" \
+            -e "s|](\./|](https://github.com/george-polevoy/JumboExcel/blob/$$SourceRevisionId/|g" README.md
+        fi
         dotnet pack JumboExcel/JumboExcel.csproj -c Release --no-build -o /packages \
           -p:Version="$$VERSION" -p:ContinuousIntegrationBuild=true \
           -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
