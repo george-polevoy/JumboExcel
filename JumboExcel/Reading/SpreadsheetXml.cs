@@ -71,7 +71,7 @@ namespace JumboExcel.Reading
             if (xml.MoveToContent() != XmlNodeType.EndElement)
                 throw new NotSupportedException("Only plain text is supported in shared and inline strings.");
             xml.ReadEndElement();
-            return text;
+            return SpreadsheetText.Decode(text);
         }
     }
 }

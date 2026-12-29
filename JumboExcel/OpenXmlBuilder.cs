@@ -182,7 +182,7 @@ namespace JumboExcel
             sharedStringTablePart.SharedStringTable = sharedStringTable;
             foreach (var text in sharedStrings.DequeueAll())
             {
-                var value = new Text(text);
+                var value = new Text(SpreadsheetText.Encode(text));
                 if (NeedsSpacePreservation(text)) value.Space = SpaceProcessingModeValues.Preserve;
                 sharedStringTable.AppendChild(new SharedStringItem(value));
             }
