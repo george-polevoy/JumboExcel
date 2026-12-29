@@ -18,6 +18,13 @@ Set `VERSION=1.2.0-alpha.1` before the command to exercise a specific release
 version locally. Without an override the SDK uses the project's version prefix
 and a CI suffix.
 
+Keep the guides in `docs/` alongside the code they describe. Use relative
+links starting with `./` in the root README and keep its images in
+`./docs/images/`. When GitHub Actions supplies `GITHUB_SHA`, the package
+step turns these links into URLs for that commit in the container's copy
+of the README. A tag preserves the same guides and examples as the package.
+Local builds without a commit SHA keep the original relative links.
+
 To check an existing directory of JumboExcel outputs after the first build,
 mount it read-only and run the readers directly. This checks the saved values
 against the XML in each workbook without requiring the source documents.

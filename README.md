@@ -1,94 +1,101 @@
-# JumboExcel - Streaming XLSX reader and writer for .NET #
+# JumboExcel
 
-See the [roadmap](ROADMAP.md) for the 1.2 preview features and limitations.
+[![NuGet stable](https://img.shields.io/nuget/v/JumboExcel.svg?label=stable)](https://www.nuget.org/packages/JumboExcel/)
+[![NuGet preview](https://img.shields.io/nuget/vpre/JumboExcel.svg?label=preview)](https://www.nuget.org/packages/JumboExcel/1.2.0-alpha.1)
+[![Build and tests](https://github.com/george-polevoy/JumboExcel/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/george-polevoy/JumboExcel/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](./LICENSE.md)
 
-## Core features ##
-Uses only managed NET components.
+**Generate large XLSX reports in .NET from an `IEnumerable` of rows.**
+Project records into cells with LINQ and write directly to a stream. You can
+start exporting while your data source is still producing rows. No Excel
+installation or Office automation required.
 
-Optimized for heavy-load server environments.
+The stable package writes workbooks. The **1.2 preview** also reads them,
+using the same worksheet, row and cell types in both directions.
 
-Thread safe, single export operation per thread (progressive version requires external synchronization per document).
+## Quick start
 
-Lazy evaluation over an IEnumerable allows for exporting huge Excel tables (tens of millions of rows) in a server environment without accumulating memory overhead.
+In a .NET console project, install the [stable writer](https://www.nuget.org/packages/JumboExcel/1.1.12).
 
-Minimalistic API - single line can be used to generate entire Excel table from IEnumerable.
+```sh
+dotnet add package JumboExcel --version 1.1.12
+```
 
-Supports basic formatting and outlining.
-
-## Reading XLSX files ##
-
-Copy the supported contents of a workbook directly to a different, empty stream:
+Save this as `Program.cs` and run `dotnet run`. It writes 100,000 products to
+`report.xlsx` without building a table of 300,000 cells in memory first.
 
 ```csharp
+using System.IO;
+using System.Linq;
+using JumboExcel;
+using JumboExcel.Structure;
+
+var rows = Enumerable.Range(1, 100_000).Select(id => new Row(
+    new IntegerCell(id),
+    new InlineString($"Product {id}"),
+    new DecimalCell(id * 1.25m)));
+
+using var file = File.Create("report.xlsx");
+OpenXmlBuilder.Write(file, new[] { new Worksheet("Products", null, rows) });
+```
+
+Replace `Enumerable.Range` with your own sequence of records. You can also
+[generate cells lazily or report progress by batch](./docs/writing.md).
+
+## Performance
+
+On a 100,000 × 10 sheet of integers, JumboExcel wrote **one million cells
+in 605 ms** and read them in **860 ms**. Writing a million distinct
+12-character inline strings took **852 ms**.
+
+![Write, read and copy times for one million integers, repeated strings and unique strings](./docs/images/throughput.png)
+
+Medians of three runs on Linux ARM64, .NET 10, JumboExcel 1.2.0-alpha.1.
+[Peak memory, NPOI comparison, worksheet heatmap and reproduction steps](./docs/performance.md)
+
+## Read and copy a workbook
+
+Install the [preview](https://www.nuget.org/packages/JumboExcel/1.2.0-alpha.1)
+to read the report from the quick start.
+
+```sh
+dotnet add package JumboExcel --version 1.2.0-alpha.1
+```
+
+```csharp
+using System.IO;
+using JumboExcel;
+
+using var input = File.OpenRead("report.xlsx");
+using var output = File.Create("copy.xlsx");
 OpenXmlBuilder.Write(output, OpenXmlParser.Read(input));
 ```
 
-For flat data, consume the cells of each row before advancing to the next one:
+The reader needs a seekable stream. It scans each sheet twice to discover
+merges, then deliver rows in order. You can [process cells as they arrive](./docs/reading.md)
+or feed the sequence directly to the writer.
 
-```csharp
-foreach (var sheet in OpenXmlParser.Read(input))
-foreach (var row in sheet.RowsLevelElements.OfType<Row>())
-foreach (var cell in row.Cells)
-    if (cell is DecimalCell amount)
-        Console.WriteLine(amount.Value);
-```
+## Where it fits
 
-For outlines, descend into each `RowGroup.RowElements` at its position in the
-sequence. For merged ranges the bottom right cell is an `AbsoluteCellMerger`
-containing the original cell in `InnerElement`. Missing cells up to a value or
-merge endpoint are represented by `EmptyCell.Instance`.
+| Task | Support |
+| --- | --- |
+| Server-side reports and bulk exports | Multiple sheets, lazy rows and cells, progress by batch |
+| [Formatting and layout](./docs/formatting.md) | Number and date formats, fonts, fills, borders, alignment, outlines, merges and frozen panes |
+| Import and transformation | Preview reader for typed tabular data and supported formatting |
 
-Keep the readable, seekable input open throughout the outer loop. Each sheet,
-group and row is a forward-only view. Consume its children inside that loop.
-Advancing the parent skips unread children. To retain selected cells, save
-those cells while visiting the row. Disposing the outer enumerator releases
-the package and leaves the input open.
+For workbooks that need formula evaluation, charts, macros or lossless editing
+of arbitrary Excel features, use a tool that supports those features. Copying
+an unsupported workbook can lose content or fail.
 
-The first pass over each sheet reads its layout and merge ranges, which follow
-the data in XLSX. The second pass produces rows and cells on demand. Memory
-depends on workbook metadata, styles, shared strings, merge ranges and outline
-depth. The writer has its own packaging and buffering requirements.
+## Compatibility
 
-Numbers with date or time formats become `DateTimeCell`. Other numbers become
-`IntegerCell` whenever their value is an exact Int64 (including 42.00 and 1E3),
-otherwise `DecimalCell`. An empty numeric value without a date format becomes
-`DecimalCell(null)`. XLSX cannot distinguish the original CLR types in these cases.
+JumboExcel targets **.NET Standard 2.0** and uses the Open XML SDK. The
+[preview release checks](https://github.com/george-polevoy/JumboExcel/actions/runs/52507476978)
+tested 23 public workbooks and one generated control with LibreOffice Calc,
+Gnumeric and openpyxl. See [what was checked and known limits](./docs/compatibility.md).
 
-Copying preserves data and formatting representable by JumboExcel. Other workbook
-features such as drawings are outside this contract. Unsupported cell contents
-such as formulas and errors raise `NotSupportedException`. Invalid values and
-references raise `InvalidDataException` during enumeration. Discard partial output
-if an export fails.
+For round trips, see [Numeric precision](./docs/compatibility.md#numeric-precision),
+[Text boundaries](./docs/compatibility.md#text-boundaries) and
+[Cell colors](./docs/formatting.md#cell-colors).
 
-### Text and color fidelity
-
-* **Text boundaries** (XML 1.0, fifth edition, [sections 2.3 and 2.10](https://www.w3.org/TR/2008/REC-xml-20081126/#sec-white-space)).
-  Inline and shared text use `xml:space="preserve"` only when the first or last
-  character is a space, tab, carriage return or line feed. Interior spaces alone
-  do not need the attribute.
-* **Cell colors** (ECMA-376, fifth edition, Part 1, sections 18.8.3, 18.8.19,
-  18.8.27 and 20.1.6.2). Font and solid foreground colors are resolved once
-  per workbook style. Copies store the resulting ARGB value, including any
-  tint, rather than a live reference to a theme or indexed palette. Legacy
-  six-digit RGB is opaque. The workbook palette overrides the standard palette.
-  System colors use their saved RGB fallback. Automatic foreground and background
-  use black and white. A missing foreground leaves the fill unset.
-  Invalid RGB values, indices and tints raise `InvalidDataException`.
-  A referenced theme color without a usable RGB value raises `NotSupportedException`.
-
-## Export performance results ##
-Computed on a desktop Dell Inspiron Core i7 when exporting a 100k rows and 10 columns table.
-
-~600k cells per second.
-
-~1.67 seconds to export a million of cells.
-
-More importantly, a server, constantly loaded with huge Excel exporting tasks (hundreds of thousands of rows) on 8 cores did not raise memory footprint over few tens of megabytes.
-
-## Motivation ##
-This framework appeared while working on a performance problem, where a client was unable to export a file with 15000 of rows in a desktop application. After a few minutes of running the export routine using Excel automation the problem manifested itself as a nasty out of memory exception.
-
-Generating an excel file on server was out of question as nobody ever wanted such a problem to appear in server environment and nobody from the team wanted to deal with possible compatibility problems.
-
-The framework solved the performance problem and allowed to remove the limitations on certain functions, such as exporting more then 100000 rows, or 200000 cells.
-Such tasks are handled by the new framework just instantly so nobody even thinks of such performance limitations again.
+[Design](./docs/design.md) · [Changelog](./CHANGELOG.md) · [Roadmap](./ROADMAP.md) · [Apache 2.0](./LICENSE.md)
